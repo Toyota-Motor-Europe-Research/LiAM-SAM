@@ -1,0 +1,74 @@
+# @package _global_
+
+# BDD100K reconstruction retained after fixed training-subset comparisons.
+# Use RF-DETR large at 1120 and SAM 2.1 large at 1024, with local depth weights.
+# Exact checkpoint-to-paper-run provenance remains unverified.
+
+SAM2:
+  model_cfg: configs/sam2.1/sam2.1_hiera_l.yaml
+  lost_score_thd: 0
+  max_num_lost_frame: 30
+  fill_hole_area: 0
+
+DETECTOR:
+  detector_conf_thd: 0.3
+  conf_thd_new_tracker: 0.50
+  iou_thd_det2track_match: 0.3
+  iou_thd_new_tracker: 0.90
+  iou_thd_det_nms: 0.9
+
+CTI:
+  iou_thd_contrastive_nt: 0.60
+  subobj_score_thd: 0.03
+  iou_thd_init_dupplicate: null
+
+ACM:
+  cmem_update_freq: 10
+  cmem_max_frame_in_att: 6
+  cmem_update_iou_thd: 0.60
+
+LiAM:
+  resolver: motion
+  occ_iou_thd: 0.8
+  use_depth: True
+  fps: 5
+  score_history_size: 8
+  score_suspected_mean_thd: 3.0
+  score_gap_margin: 4.0
+  score_drop_margin: 2.0
+  score_suspected_current_thd: 1.0
+  score_arbitration_current_thd: null
+  score_arbitration_mean_thd: 1.0
+  traj_chi2_close_thd: 5.991
+  trajectory_window: 12
+  max_confusion_before_droping: 2
+  MOTION:
+    kalman: 
+      motion_trust_2d_thd: 0.01
+      sigma_meas_xy: 0.006
+      sigma_a_xy: 1.3
+      occlusion:
+        occ_q_inflate: 2.2
+        occ_tau_v: 0.7
+        drop_exited: False
+  DEPTH:
+    bleeding_iou_thd: 0.05
+    depth_max_iou_trust: 0.45
+    depth_coherence_thd: 0.6
+    supports_sep_sigma: 2.0
+    static_camera: True
+    min_depth_pixels: 12
+    depth_mask_erosion: 2
+    kalman:
+      motion_trust_z_thd: 0.02
+      sigma_meas_z: 0.05
+      sigma_a_z: 0.8
+      adaptive_r_z:
+        rz_trim: 0.10
+        rz_c: 0.5
+        rz_min: 0.10
+        rz_beta: 0.28
+
+PRUNING:
+  ca_mem_spatial_pruning: False
+

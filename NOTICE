@@ -1,0 +1,17 @@
+LiAMSAM implements the LiAM-SAM tracking framework.
+
+Unless stated otherwise below, this distribution is licensed under the
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+License, reproduced in LICENSE.
+
+This distribution derives from SAM 2 by Meta Platforms, Inc. and affiliates.
+The original copyright notices are retained in the source files. Portions
+derived from SAM 2 remain subject to the Apache License 2.0, reproduced in
+LICENSE_sam2. Files derived from SAM 2 have been modified for this project.
+
+The connected-components CUDA implementation derives from cc_torch by
+its contributors. Its BSD 3-Clause license is reproduced in LICENSE_cctorch.
+
+RF-DETR, TrackEval and optional depth models are separate dependencies.
+Their code, pretrained weights and datasets retain their respective licenses.
+This distribution does not include model weights or benchmark data.

@@ -1,0 +1,59 @@
+# @package _global_
+
+# Model
+
+SAM2:
+  model_cfg: configs/sam2.1/sam2.1_hiera_l.yaml
+  lost_score_thd: 0
+  max_num_lost_frame: 200
+
+DETECTOR:
+  detector_conf_thd: 0.3
+  conf_thd_new_tracker: 0.60
+  iou_thd_new_tracker: 0.55
+  iou_thd_det_nms: 0.9
+
+CTI:
+  iou_thd_contrastive_nt: 0.35
+  subobj_score_thd: 0.03
+  iou_thd_init_dupplicate: 0.03
+
+ACM:
+  cmem_update_freq: 10
+  cmem_max_frame_in_att: 6
+  cmem_update_iou_thd: 0.5
+
+LiAM:
+  resolver: motion
+  occ_iou_thd: 0.8
+  use_depth: True
+  MOTION:
+    kalman: 
+      motion_trust_2d_thd: 0.01
+      sigma_meas_xy: 0.006
+      sigma_a_xy: 1.3
+      occlusion:
+        occ_q_inflate: 2.2
+        occ_tau_v: 0.7
+        drop_exited: False
+  DEPTH:
+    bleeding_iou_thd: 0.05
+    depth_max_iou_trust: 0.45
+    depth_coherence_thd: 0.6
+    supports_sep_sigma: 0.5
+    static_camera: True
+    min_depth_pixels: 12
+    depth_mask_erosion: 2
+    kalman:
+      motion_trust_z_thd: 0.02
+      sigma_meas_z: 0.05
+      sigma_a_z: 0.8
+      adaptive_r_z:
+        rz_trim: 0.10
+        rz_c: 0.5
+        rz_min: 0.10
+        rz_beta: 0.28
+
+PRUNING:
+  ca_mem_spatial_pruning: False
+

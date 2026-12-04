@@ -1,0 +1,230 @@
+body {
+  font-family: 'Noto Sans', sans-serif;
+}
+
+.publication-title {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.venue {
+  margin: -0.75rem 0 1.25rem;
+}
+
+.publication-authors {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-authors a {
+  color: hsl(204, 86%, 53%) !important;
+}
+
+.publication-authors a:hover {
+  text-decoration: underline;
+}
+
+.author-block {
+  display: inline-block;
+}
+
+.publication-note {
+  color: #666;
+  margin-top: 0.25rem;
+}
+
+.affiliation-logos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-top: 1.25rem;
+}
+
+.affiliation-logos img {
+  height: 56px;
+  width: auto;
+}
+
+.publication-links {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Figures */
+.teaser {
+  padding-top: 0;
+}
+
+.teaser video {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 0.5em 1.5em -0.25em rgba(10, 10, 10, 0.25);
+  background: #000;
+}
+
+.teaser-caption {
+  margin-top: 0.75rem;
+  text-align: center;
+  color: #4a4a4a;
+}
+
+.figure {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.figure img {
+  max-width: 100%;
+  height: auto;
+}
+
+.figure figcaption,
+.video-caption,
+.table-note {
+  font-size: 0.9rem;
+  color: #4a4a4a;
+  text-align: justify;
+  margin-top: 0.75rem;
+}
+
+.module-cards .box {
+  height: 100%;
+}
+
+/* Shown in place of images/videos that are not added yet */
+.media-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  width: 100%;
+  padding: 1rem;
+  background: repeating-linear-gradient(45deg, #ececec, #ececec 12px, #e2e2e2 12px, #e2e2e2 24px);
+  border: 2px dashed #b5b5b5;
+  border-radius: 6px;
+  color: #7a7a7a;
+  font-family: monospace;
+  text-align: center;
+}
+
+/* Carousel */
+.carousel {
+  outline: none;
+}
+
+.carousel:focus-visible {
+  box-shadow: 0 0 0 2px hsl(204, 86%, 53%);
+  border-radius: 6px;
+}
+
+.carousel-slide[hidden] {
+  display: none;
+}
+
+.carousel-slide video {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  background: #000;
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.carousel-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.carousel-controls .carousel-dots {
+  margin-bottom: 0;
+}
+
+/* Dataset tabs of the qualitative section */
+.carousel-dots.buttons.has-addons {
+  gap: 0;
+}
+
+.dataset-caption {
+  font-size: 0.9rem;
+  color: #4a4a4a;
+  text-align: justify;
+  margin-bottom: 1rem;
+}
+
+/* LiAM / baseline switch above each video */
+.compare-switch.buttons {
+  margin-bottom: 0.5rem;
+}
+
+.compare > [hidden] {
+  display: none;
+}
+
+.video-carousel {
+  background: #fff;
+  border-radius: 6px;
+  padding: 0.75rem;
+  box-shadow: 0 0.5em 1em -0.125em rgba(10, 10, 10, 0.1);
+}
+
+/* Results tables */
+.results-table th,
+.results-table td {
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.results-table td:first-of-type {
+  text-align: left;
+}
+
+.results-table .block-label {
+  text-align: left;
+  vertical-align: middle;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.results-table tr.block-start > * {
+  border-top: 2px solid #4a4a4a;
+}
+
+.results-table tr.is-ours td {
+  background: #e8f4fd;
+  font-weight: 500;
+}
+
+.results-table .delta {
+  font-size: 0.75em;
+  color: #7a7a7a;
+}
+
+/* BibTeX */
+.bibtex-wrapper {
+  position: relative;
+}
+
+.bibtex-wrapper pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.copy-bibtex {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}

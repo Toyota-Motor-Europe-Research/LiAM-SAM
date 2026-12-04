@@ -1,0 +1,9 @@
+include README.md INSTALL.md LICENSE LICENSE_sam2 LICENSE_cctorch NOTICE pyproject.toml
+recursive-include liam_sam *.py *.yaml *.md *.cu
+recursive-include docker *.Dockerfile *.sh *.txt *.md
+recursive-include tests *.py
+include checkpoints/download_ckpts.sh
+include .dockerignore
+prune build
+prune dist
+global-exclude __pycache__ *.py[cod] *.so *.pth *.pt *.ckpt *.bin *.log

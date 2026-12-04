@@ -1,0 +1,6 @@
+# Versions used by the validated detector and webcam environment.
+opencv-python==4.11.0.86
+matplotlib==3.10.8
+rfdetr==1.2.1
+supervision==0.25.1
+roboflow==1.1.63

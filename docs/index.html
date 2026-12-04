@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LiAM-SAM: Lifecycle-Aware Memory for Robust SAM2-Based Multi-Object Tracking.">
+  <meta name="keywords" content="LiAM-SAM, SAM2, multi-object tracking, MOT, segmentation, memory, DanceTrack, SportsMOT, BDD100K">
+  <title>LiAM-SAM: Lifecycle-Aware Memory for Robust SAM2-Based MOT</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="static/images/logos/favicon.png">
+  <link rel="apple-touch-icon" href="static/images/logos/favicon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css" integrity="sha384-HmYpsz2Aa9Gh3JlkCoh8kUJ2mUKJKTnkyC2Lzt8aLzpPOpnDe8KpFE2xNiBpMDou" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha384-PPIZEGYM1v8zp5Py7UjFb79S58UeqCL9pYVnVPURKEqvioPROaVAJKKLzvH2rDnI" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+  <!-- Bump ?v= when editing these files so browsers don't serve stale copies. -->
+  <link rel="stylesheet" href="static/css/index.css?v=2">
+  <script src="static/js/index.js?v=2" defer></script>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-1 publication-title">LiAM-SAM: Lifecycle-Aware Memory for Robust SAM2-Based MOT</h1>
+      <p class="venue"><span class="tag is-dark is-medium">WACV 2027</span></p>
+
+      <!-- TODO: replace "#" with author homepages -->
+      <div class="is-size-5 publication-authors">
+        <span class="author-block"><a href="https://scholar.google.com/citations?hl=en&user=y6oTBHQAAAAJ">Grégoire Francisco</a><sup>†</sup>,</span>
+        <span class="author-block"><a href="https://scholar.google.com/citations?hl=en&user=nCUwN1AAAAAJ">Alessandro D'Amico</a><sup>†</sup>,</span>
+        <span class="author-block"><a href="https://scholar.google.com/citations?user=lK_f9V8AAAAJ&hl=en&oi=ao">Samuele Costantini</a>,</span>
+        <span class="author-block"><a href="https://scholar.google.com/citations?user=giSjEBMAAAAJ&hl=en&oi=ao">Gianpiero Francesca</a>,</span>
+        <span class="author-block"><a href="https://scholar.google.com/citations?user=8ZQZ_QUAAAAJ&hl=en&oi=ao">Lorenzo Garattoni</a></span>
+      </div>
+      <div class="is-size-5 publication-authors">
+        <span class="author-block">Toyota Motor Europe, Zaventem, Belgium</span>
+      </div>
+      <div class="is-size-7 publication-note">
+        <span><sup>†</sup>Contracted services for Toyota Motor Europe.</span>
+      </div>
+
+      <div class="affiliation-logos">
+        <img src="static/images/logos/Toyota_logo.png" alt="Toyota logo">
+        <img src="static/images/logos/TME_logo.png" alt="Toyota Motor Europe logo">
+      </div>
+
+      <div class="publication-links">
+        <a class="button is-rounded is-dark" href="https://arxiv.org/pdf/2609.28078" target="_blank" rel="noopener noreferrer">
+          <span class="icon"><i class="fas fa-file-pdf" aria-hidden="true"></i></span><span>Paper</span>
+        </a>
+        <a class="button is-rounded is-dark" href="https://arxiv.org/abs/2609.28078" target="_blank" rel="noopener noreferrer">
+          <span class="icon"><i class="ai ai-arxiv" aria-hidden="true"></i></span><span>arXiv</span>
+        </a>
+        <a class="button is-rounded is-dark" href="https://github.com/Toyota-Motor-Europe-Research/LiAM-SAM" target="_blank" rel="noopener noreferrer">
+          <span class="icon"><i class="fab fa-github" aria-hidden="true"></i></span><span>Code</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Overview video -->
+<section class="section teaser">
+  <div class="container is-max-desktop">
+    <video controls muted loop playsinline preload="metadata">
+      <source src="static/videos/LiAM-SAM_final.mp4" type="video/mp4">
+    </video>
+    <p class="teaser-caption">
+      <strong>LiAM-SAM</strong> compared with a SAM 2 + RF-DETR baseline: fewer duplicate tracks, fewer identity
+      switches, and reliable re-identification after occlusion.
+    </p>
+  </div>
+</section>
+
+<!-- Abstract -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Abstract</h2>
+    <div class="content has-text-justified">
+      <p>
+        Segmentation-based multi-object tracking (MOT) with foundation video models such as SAM2 offers strong
+        localization quality, yet remains fragile in crowded, real-world scenes. In detector-prompted SAM2 pipelines,
+        failures typically arise at three stages of the object lifecycle: (i) erroneous or duplicate track initiation,
+        (ii) memory drift during close interactions, and (iii) unreliable re-identification after long occlusions or
+        re-entry. These errors corrupt object memory and accumulate over time, making long-horizon tracking unstable.
+      </p>
+      <p>
+        In this paper, we reframe MOT as a lifecycle memory integrity problem. We present LiAM-SAM, a Lifecycle-Aware
+        Memory (LiAM) framework with targeted mechanisms for each of the three failure modes. At track birth, to prevent
+        faulty or duplicate initiations, we apply contrastive track initiation, which conditions each prompt on existing
+        nearby tracked instances. To preserve memory integrity during strong interactions, we introduce motion- and
+        geometry-grounded memory correction that resolves interaction confusions and suppresses drift. For reliable
+        re-identification after disappearance, we maintain an adaptive context memory that promotes diverse and
+        trustworthy references as long-term identity anchors. Finally, similarity aware spatial pruning optionally
+        selects the memory tokens to retain at cross-attention time, improving efficiency with minimal accuracy loss.
+      </p>
+      <p>
+        LiAM-SAM represents a modular, detector-agnostic, SAM2-based MOT system that achieves state-of-the-art HOTA and
+        IDF1 on the evaluated benchmarks. In association-challenging environments, our ablations show that LiAM improves
+        a detector+SAM2 baseline by +10.5 HOTA, +17.4 AssA, and reduces identity switches by 96%.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Method -->
+<section class="section has-background-light">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Method</h2>
+
+    <figure class="figure">
+      <img src="static/images/method.png" alt="LiAM-SAM overview: detector + SAM2 tracking loop with CTI, ACM and MGG modules." loading="lazy">
+      <figcaption>
+        <strong>Figure 1: LiAM-SAM.</strong> Starting from the combination of a detector and SAM2, our method matches
+        bounding boxes and masks and initializes the tracked objects by explicitly presenting to SAM2 negative points,
+        i.e., other tracked objects overlapping with the new potential one (Contrastive Tracking Initialization). The
+        Adaptive Context Memory (ACM) introduces long memory and is updated only when the appearance is reliable.
+        Finally, Motion &amp; Geometry Grounded correction corrects confusion during occlusions and mask bleeding using
+        motion and depth cues.
+      </figcaption>
+    </figure>
+
+    <div class="columns is-multiline module-cards">
+      <div class="column is-half">
+        <div class="box">
+          <h3 class="title is-5">Contrastive Track Initialization (CTI)</h3>
+          <p>Initializes new tracks from detector boxes and adds negative point prompts on overlapping tracked objects,
+            suppressing duplicate, false and sub-object births while keeping detector recall high.</p>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="box">
+          <h3 class="title is-5">Adaptive Context Memory (ACM)</h3>
+          <p>Replaces the static first-frame reference of SAM2 with a curated bank of reliable, diverse past
+            observations that act as long-term identity anchors after disappearances and context changes.</p>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="box">
+          <h3 class="title is-5">Motion- and Geometry-Grounded correction (MGG)</h3>
+          <p>Resolves identity ambiguities during strong overlaps via Kalman-filter trajectory distinctness, and
+            suppresses mask bleeding at moderate overlaps with monocular depth cues.</p>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="box">
+          <h3 class="title is-5">Similarity-Aware Spatial Pruning (SASP)</h3>
+          <p>Optionally keeps only memory tokens on the object and on visually similar regions, roughly doubling FPS
+            while retaining about 97% of the full-model HOTA.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Quantitative results -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Quantitative Results</h2>
+
+    <div class="carousel" data-carousel tabindex="0" role="region" aria-roledescription="carousel" aria-label="Benchmark results">
+      <nav class="carousel-dots" aria-label="Select benchmark"></nav>
+
+      <div class="carousel-slide" data-title="DanceTrack" role="group" aria-roledescription="slide">
+        <h3 class="title is-5 has-text-centered">DanceTrack (test set)</h3>
+        <div class="table-container">
+          <table class="table is-fullwidth is-narrow is-hoverable results-table">
+            <thead>
+              <tr><th>Eval</th><th>Method</th><th>HOTA</th><th>MOTA</th><th>IDF1</th><th>AssA</th><th>DetA</th></tr>
+            </thead>
+            <tbody>
+              <tr><th rowspan="17" class="block-label">General</th><td>FairMOT</td><td>39.7</td><td>82.2</td><td>40.8</td><td>23.8</td><td>66.7</td></tr>
+              <tr><td>CenterTrack</td><td>41.8</td><td>86.8</td><td>35.7</td><td>22.6</td><td>78.1</td></tr>
+              <tr><td>TraDeS</td><td>43.3</td><td>86.2</td><td>41.2</td><td>25.4</td><td>74.5</td></tr>
+              <tr><td>TransTrack</td><td>45.5</td><td>88.4</td><td>45.2</td><td>27.5</td><td>75.9</td></tr>
+              <tr><td>GTR</td><td>48.0</td><td>84.7</td><td>50.3</td><td>31.9</td><td>72.5</td></tr>
+              <tr><td>QDTrack</td><td>54.2</td><td>87.7</td><td>50.4</td><td>36.8</td><td>80.1</td></tr>
+              <tr><td>MOTR</td><td>54.2</td><td>79.7</td><td>51.5</td><td>40.2</td><td>73.5</td></tr>
+              <tr><td>MeMOTR</td><td>63.4</td><td>85.4</td><td>65.5</td><td>52.3</td><td>77.0</td></tr>
+              <tr><td>CO-MOT</td><td>65.3</td><td>89.3</td><td>66.5</td><td>53.5</td><td>80.1</td></tr>
+              <tr><td>AED</td><td>66.6</td><td>92.2</td><td>69.7</td><td>54.3</td><td>82.0</td></tr>
+              <tr><td>MOTIP</td><td>69.6</td><td>90.6</td><td>74.7</td><td>60.4</td><td>80.4</td></tr>
+              <tr><td>SAMURAI++</td><td>72.8</td><td>92.1</td><td>77.7</td><td>64.7</td><td>82.2</td></tr>
+              <tr><td>DualTemporalMOT</td><td>74.1</td><td><u>92.5</u></td><td>78.6</td><td>65.6</td><td><u>83.9</u></td></tr>
+              <tr><td>ColTrack</td><td>72.6</td><td>92.1</td><td>74.0</td><td>62.3</td><td>–</td></tr>
+              <tr><td>SAM2MOT*</td><td><u>75.8</u></td><td>88.5</td><td><strong>83.9</strong></td><td><u>72.2</u></td><td>79.7</td></tr>
+              <tr><td>SAM2 + RF-DETR</td><td>64.3</td><td>71.4</td><td>67.0</td><td>52.1</td><td>79.5</td></tr>
+              <tr class="is-ours"><td>LiAM-SAM (ours)</td><td><strong>79.6</strong></td><td><strong>94.3</strong></td><td><u>83.6</u></td><td><strong>72.6</strong></td><td><strong>87.3</strong></td></tr>
+
+              <tr class="block-start"><th rowspan="9" class="block-label">Detector ablation<br>(YOLOX)</th><td>ByteTrack</td><td>47.7</td><td>89.6</td><td>53.9</td><td>32.1</td><td>71.0</td></tr>
+              <tr><td>OC-SORT</td><td>55.1</td><td>92.0</td><td>54.6</td><td>38.3</td><td>80.3</td></tr>
+              <tr><td>StrongSORT++</td><td>55.6</td><td>91.1</td><td>55.2</td><td>38.6</td><td>80.7</td></tr>
+              <tr><td>C-BIoU</td><td>60.6</td><td>91.6</td><td>61.6</td><td>45.4</td><td>81.3</td></tr>
+              <tr><td>Hybrid-SORT</td><td>62.2</td><td>91.6</td><td>63.0</td><td>47.4</td><td>81.9</td></tr>
+              <tr><td>DualTemporalMOT</td><td>67.9</td><td>87.2</td><td><u>73.3</u></td><td><u>60.0</u></td><td>77.2</td></tr>
+              <tr><td>DiffMOT</td><td>62.3</td><td><strong>92.8</strong></td><td>63.0</td><td>47.2</td><td><u>82.5</u></td></tr>
+              <tr><td>MOTRv2</td><td><u>69.9</u></td><td>92.1</td><td>71.7</td><td>59.0</td><td><strong>83.0</strong></td></tr>
+              <tr class="is-ours"><td>LiAM-SAM (ours)</td><td><strong>76.5</strong> <span class="delta">(+6.6)</span></td><td><u>92.2</u> <span class="delta">(−0.6)</span></td><td><strong>83.3</strong> <span class="delta">(+10.0)</span></td><td><strong>70.6</strong> <span class="delta">(+10.6)</span></td><td>82.0 <span class="delta">(−1.0)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          Top block: general state-of-the-art comparison with our RF-DETR-based LiAM-SAM. Bottom block: detector ablation,
+          comparing only methods using ByteTrack's YOLOX detector. <strong>Bold</strong>: best, <u>underlined</u>:
+          second best within each block. *SAM2MOT reports an offline optimization with video-specific thresholds.
+        </p>
+      </div>
+
+      <div class="carousel-slide" data-title="BDD100K" role="group" aria-roledescription="slide">
+        <h3 class="title is-5 has-text-centered">BDD100K-MOT (validation set)</h3>
+        <div class="table-container">
+          <table class="table is-fullwidth is-narrow is-hoverable results-table">
+            <thead>
+              <tr><th>Method</th><th>IDF1</th><th>MOTA</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Unicorn</td><td>71.3</td><td><u>66.6</u></td></tr>
+              <tr><td>QDTrack</td><td>71.5</td><td>63.5</td></tr>
+              <tr><td>SAM2MOT</td><td>70.8</td><td>57.5</td></tr>
+              <tr><td>MOTR-v2</td><td><u>72.7</u></td><td>65.6</td></tr>
+              <tr><td>UNINEXT</td><td>69.9</td><td><strong>67.1</strong></td></tr>
+              <tr class="is-ours"><td>LiAM-SAM (ours)</td><td><strong>73.4</strong></td><td>64.8</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          <strong>Bold</strong>: best, <u>underlined</u>: second best. LiAM-SAM achieves the best IDF1 with a
+          training-free tracker on top of detector inputs.
+        </p>
+      </div>
+
+      <div class="carousel-slide" data-title="SportsMOT" role="group" aria-roledescription="slide">
+        <h3 class="title is-5 has-text-centered">SportsMOT (test set)</h3>
+        <div class="table-container">
+          <table class="table is-fullwidth is-narrow is-hoverable results-table">
+            <thead>
+              <tr><th>Method</th><th>HOTA</th><th>IDF1</th><th>AssA</th><th>DetA</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>ByteTrack</td><td>62.8</td><td>69.8</td><td>51.4</td><td>77.1</td></tr>
+              <tr><td>MixSort-OC</td><td>74.1</td><td>74.4</td><td>62.0</td><td><strong>88.5</strong></td></tr>
+              <tr><td>Deep-EIoU</td><td>77.2</td><td>79.8</td><td>67.7</td><td>88.2</td></tr>
+              <tr><td>DualTemporalMOT</td><td>73.9</td><td>78.7</td><td>66.6</td><td>82.2</td></tr>
+              <tr><td>Deep HM-SORT</td><td><u>80.1</u></td><td><u>85.2</u></td><td><u>72.7</u></td><td><u>88.3</u></td></tr>
+              <tr class="is-ours"><td>LiAM-SAM (ours)</td><td><strong>81.8</strong></td><td><strong>86.4</strong></td><td><strong>76.7</strong></td><td>87.3</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note"><strong>Bold</strong>: best, <u>underlined</u>: second best.</p>
+      </div>
+
+      <div class="carousel-controls">
+        <button class="button is-rounded carousel-prev" type="button" aria-label="Previous slide">
+          <span class="icon"><i class="fas fa-chevron-left" aria-hidden="true"></i></span>
+        </button>
+        <button class="button is-rounded carousel-next" type="button" aria-label="Next slide">
+          <span class="icon"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Qualitative results -->
+<section class="section has-background-light">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Qualitative Results</h2>
+    <p class="has-text-centered subtitle is-6">LiAM-SAM compared with a SAM2 + RF-DETR baseline.</p>
+
+    <!-- Add a dataset as an outer .carousel-slide, and a video as an inner .carousel-slide; data-title sets the button label.
+         Each [data-label] child of .compare becomes a switch option; keep their videos the same length and frame rate. -->
+    <div class="carousel" data-carousel tabindex="0" role="region" aria-roledescription="carousel" aria-label="Qualitative videos by dataset">
+      <nav class="carousel-dots buttons has-addons is-centered" data-button-class="button" aria-label="Select dataset"></nav>
+
+      <div class="carousel-slide" data-title="DanceTrack" role="group" aria-roledescription="slide">
+        <p class="dataset-caption">
+          <strong>DanceTrack.</strong> Ambiguous detections among similar-looking dancers create duplicate tracklets and
+          identity swaps in the baseline. CTI suppresses duplicate births and motion-grounded MGG resolves overlap-time
+          confusers, preserving identity continuity.
+        </p>
+        <div class="carousel video-carousel" data-carousel tabindex="0" role="region" aria-roledescription="carousel" aria-label="DanceTrack videos">
+          <div class="carousel-slide" data-title="1" role="group" aria-roledescription="slide">
+            <div class="compare" data-compare>
+              <video data-label="LiAM-SAM (ours)" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/liam/dancetrack0007_tracked.mp4" type="video/mp4">
+              </video>
+              <video data-label="SAM 2 baseline" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/sam2/dancetrack0007_tracked.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="video-caption">Sequence dancetrack0007.</p>
+          </div>
+          <div class="carousel-slide" data-title="2" role="group" aria-roledescription="slide">
+            <div class="compare" data-compare>
+              <video data-label="LiAM-SAM (ours)" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/liam/dancetrack0043_tracked.mp4" type="video/mp4">
+              </video>
+              <video data-label="SAM 2 baseline" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/sam2/dancetrack0043_tracked.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="video-caption">Sequence dancetrack0043.</p>
+          </div>
+          <div class="carousel-controls">
+            <button class="button is-small is-rounded carousel-prev" type="button" aria-label="Previous video">
+              <span class="icon"><i class="fas fa-chevron-left" aria-hidden="true"></i></span>
+            </button>
+            <nav class="carousel-dots" aria-label="Select DanceTrack video"></nav>
+            <button class="button is-small is-rounded carousel-next" type="button" aria-label="Next video">
+              <span class="icon"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TODO: add SportsMOT videos under static/videos/{liam,sam2}/ -->
+      <div class="carousel-slide" data-title="SportsMOT" role="group" aria-roledescription="slide">
+        <p class="dataset-caption">
+          <strong>SportsMOT.</strong> In fast-moving sequences with occlusion and re-entry, the baseline switches
+          identities after occlusion, whereas LiAM-SAM preserves them through ACM re-identification support and prevents
+          duplicate births via CTI.
+        </p>
+        <div class="carousel video-carousel" data-carousel tabindex="0" role="region" aria-roledescription="carousel" aria-label="SportsMOT videos">
+          <div class="carousel-slide" data-title="1" role="group" aria-roledescription="slide">
+            <div class="compare" data-compare>
+              <video data-label="LiAM-SAM (ours)" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/liam/sportsmot_v_00HRwkvvjtQ_c011_tracked.mp4" type="video/mp4">
+              </video>
+              <video data-label="SAM 2 baseline" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/sam2/sportsmot_v_00HRwkvvjtQ_c011_tracked.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="video-caption">Sequence v_00HRwkvvjtQ_c011.</p>
+          </div>
+          <div class="carousel-slide" data-title="2" role="group" aria-roledescription="slide">
+            <div class="compare" data-compare>
+              <video data-label="LiAM-SAM (ours)" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/liam/sportsmot_v_ITo3sCnpw_k_c011_tracked.mp4" type="video/mp4">
+              </video>
+              <video data-label="SAM 2 baseline" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/sam2/sportsmot_v_ITo3sCnpw_k_c011_tracked.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="video-caption">Sequence v_ITo3sCnpw_k_c011.</p>
+          </div>
+          <div class="carousel-controls">
+            <button class="button is-small is-rounded carousel-prev" type="button" aria-label="Previous video">
+              <span class="icon"><i class="fas fa-chevron-left" aria-hidden="true"></i></span>
+            </button>
+            <nav class="carousel-dots" aria-label="Select SportsMOT video"></nav>
+            <button class="button is-small is-rounded carousel-next" type="button" aria-label="Next video">
+              <span class="icon"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TODO: add BDD100K videos under static/videos/{liam,sam2}/ -->
+      <div class="carousel-slide" data-title="BDD100K" role="group" aria-roledescription="slide">
+        <p class="dataset-caption">
+          <strong>BDD100K.</strong> Under long occlusion and re-entry in driving scenes, the baseline breaks and
+          mismatches identities, while LiAM-SAM keeps a single identity through occlusion, viewpoint change, temporary
+          exit and re-entry thanks to ACM's long-context references.
+        </p>
+        <div class="carousel video-carousel" data-carousel tabindex="0" role="region" aria-roledescription="carousel" aria-label="BDD100K videos">
+          <div class="carousel-slide" data-title="1" role="group" aria-roledescription="slide">
+            <div class="compare" data-compare>
+              <video data-label="LiAM-SAM (ours)" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/liam/bdd_b1c9c847-3bda4659_tracked.mp4" type="video/mp4">
+              </video>
+              <video data-label="LiAM-SAM (ours) + UniK3D" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/liam/bdd_b1c9c847-3bda4659_depth_tracked.mp4" type="video/mp4">
+              </video>
+              <video data-label="SAM 2 baseline" controls muted loop playsinline preload="metadata">
+                <source src="static/videos/sam2/bdd_b1c9c847-3bda4659_tracked.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="video-caption">Sequence b1c9c847-3bda4659. Depth estimated with <a href="https://lpiccinelli-eth.github.io/pub/unik3d" target="_blank" rel="noopener noreferrer">UniK3D</a>.</p>
+          </div>
+          <div class="carousel-controls">
+            <button class="button is-small is-rounded carousel-prev" type="button" aria-label="Previous video">
+              <span class="icon"><i class="fas fa-chevron-left" aria-hidden="true"></i></span>
+            </button>
+            <nav class="carousel-dots" aria-label="Select BDD100K video"></nav>
+            <button class="button is-small is-rounded carousel-next" type="button" aria-label="Next video">
+              <span class="icon"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BibTeX -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">BibTeX</h2>
+    <div class="bibtex-wrapper">
+      <button class="button is-small copy-bibtex" type="button" data-target="bibtex-code">
+        <span class="icon"><i class="far fa-copy" aria-hidden="true"></i></span><span>Copy</span>
+      </button>
+      <pre><code id="bibtex-code">@article{francisco2026liam_sam,
+  title={LiAM-SAM: Lifecycle-Aware Memory for Robust SAM2-Based MOT},
+  author={Francisco, Grégoire and D'Amico, Alessandro and Costantini, Samuele and Francesca, Gianpiero and Garattoni, Lorenzo},
+  journal={arXiv preprint arXiv:2609.28078},
+  year={2026},
+  doi={10.48550/arXiv.2609.28078}
+}</code></pre>
+      <!-- TODO: replace the entry above once the WACV 2027 proceedings are available, e.g.
+@inproceedings{francisco2027liam_sam,
+  title={LiAM-SAM: Lifecycle-Aware Memory for Robust SAM2-Based MOT},
+  author={Francisco, Grégoire and D'Amico, Alessandro and Costantini, Samuele and Francesca, Gianpiero and Garattoni, Lorenzo},
+  booktitle={Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  pages={TODO},
+  year={2027}
+}
+      -->
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop">
+    <div class="content has-text-centered is-size-7">
+      <p>
+        The LiAM-SAM code is released under the
+        <a href="https://github.com/Toyota-Europe/ai-robotics-tracking_sam2/blob/HEAD/LICENSE" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License</a>.
+        Third-party components (e.g., <a href="https://github.com/facebookresearch/sam2" target="_blank" rel="noopener noreferrer">SAM 2</a>)
+        retain their own licenses; see the
+        <a href="https://github.com/Toyota-Europe/ai-robotics-tracking_sam2/blob/HEAD/NOTICE" target="_blank" rel="noopener noreferrer">NOTICE</a> file.
+      </p>
+      <p>
+        Page layout inspired by <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener noreferrer">Nerfies</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
